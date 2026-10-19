@@ -1,0 +1,106 @@
+POPMULT=5000.0 x8  m=0.0001 tm=0.15 demes=33 (~505 per deme)  refound K=-1  stfst spec 71d30c708bab  git 7b77fc9
+  observed sp8=0.00075 sp16=0.00078 (pairs 29/18)
+
+=== rep 1/8  [20261018-193500] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.3261 -> 0.0732; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2667 -> 0.0784; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.3305 -> 0.0969; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19028 over 19 field pairs
+      t16: F_c = 0.19479 over 9 field pairs
+       t8: F_c = 0.18622 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  11.4 min, peak python 3225 MB / children 840 MB
+  sp8=0.00192  sp16=0.00237  sp_mean=0.00215  sp_growth=0.00045  sp_loss=0.00139
+  pi=0.01969 fst=0.00457 ld=0.007768 ibd=0.003773 dxy=0.0003561 genrel=5.99e-05 fc=0.004069
+
+=== rep 2/8  [20261018-194625] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2311 -> 0.0766; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2399 -> 0.0773; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2608 -> 0.0982; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19263 over 19 field pairs
+      t16: F_c = 0.19948 over 9 field pairs
+       t8: F_c = 0.18645 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  11.8 min, peak python 3508 MB / children 862 MB
+  sp8=0.00078  sp16=0.00210  sp_mean=0.00144  sp_growth=0.00132  sp_loss=0.00067
+  pi=0.0211 fst=0.004516 ld=0.007674 ibd=0.003668 dxy=0.0003856 genrel=5.914e-05 fc=0.006528
+
+=== rep 3/8  [20261018-195812] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.3019 -> 0.0816; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.3224 -> 0.0748; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.3072 -> 0.1004; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.18972 over 19 field pairs
+      t16: F_c = 0.19427 over 9 field pairs
+       t8: F_c = 0.18562 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  21.7 min, peak python 3422 MB / children 842 MB
+  sp8=0.00071  sp16=0.00208  sp_mean=0.00139  sp_growth=0.00137  sp_loss=0.00067
+  pi=0.02708 fst=0.005024 ld=0.008334 ibd=0.004339 dxy=0.0004853 genrel=6.532e-05 fc=0.003504
+
+=== rep 4/8  [20261018-201951] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2793 -> 0.0824; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2385 -> 0.0781; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2724 -> 0.1004; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19022 over 19 field pairs
+      t16: F_c = 0.19454 over 9 field pairs
+       t8: F_c = 0.18633 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  11.0 min, peak python 3396 MB / children 851 MB
+  sp8=0.00132  sp16=0.00129  sp_mean=0.00130  sp_growth=-0.00003  sp_loss=0.00054
+  pi=0.01792 fst=0.004358 ld=0.007932 ibd=0.003507 dxy=0.000322 genrel=5.773e-05 fc=0.003991
+
+=== rep 5/8  [20261018-203050] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.4060 -> 0.0744; crosses halfway in bin 56-100 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.3797 -> 0.0759; crosses halfway in bin 56-100 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.4263 -> 0.0974; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19044 over 19 field pairs
+      t16: F_c = 0.19514 over 9 field pairs
+       t8: F_c = 0.18621 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  10.6 min, peak python 3418 MB / children 805 MB
+  sp8=0.00043  sp16=0.00131  sp_mean=0.00087  sp_growth=0.00088  sp_loss=0.00042
+  pi=0.01583 fst=0.004506 ld=0.007772 ibd=0.00368 dxy=0.0002494 genrel=5.96e-05 fc=0.004237
+
+=== rep 6/8  [20261018-204127] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2285 -> 0.0737; crosses halfway in bin 32-56 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2285 -> 0.0788; crosses halfway in bin 32-56 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2547 -> 0.0972; crosses halfway in bin 32-56 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19070 over 19 field pairs
+      t16: F_c = 0.19551 over 9 field pairs
+       t8: F_c = 0.18638 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  10.5 min, peak python 3465 MB / children 850 MB
+  sp8=0.00226  sp16=0.00134  sp_mean=0.00180  sp_growth=-0.00092  sp_loss=0.00104
+  pi=0.01522 fst=0.004332 ld=0.00818 ibd=0.003486 dxy=0.0001638 genrel=5.817e-05 fc=0.004504
+
+=== rep 7/8  [20261018-205155] ===

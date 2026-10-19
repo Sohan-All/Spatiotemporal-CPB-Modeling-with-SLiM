@@ -11,6 +11,7 @@ from scipy import stats
 # NOT the simulation stack, so diagnostics keep importing this module without SLiM (CLAUDE.md 3).
 import ld_common as ldc
 import fc_common as fcc
+import stfst_common as stc
 
 # Main is imported lazily inside model() so this module stays importable without the simulation
 # stack; diagnostics/*.py reuse the readers and get_keep_mask (CLAUDE.md 9).
@@ -97,7 +98,10 @@ _BASE_LOSSES = ["pi_loss", "fst_loss", "ld_loss", "ibd_loss", "dxy_loss", "genre
 # it off. AnalyzeTreeSeq reads the SAME variable with the same default and the two must agree --
 # with it on, both sides are required and a missing file raises.
 COMPUTE_FC = bool(int(__import__("os").environ.get("COMPUTE_FC", "1")))
-LOSS_NAMES = _BASE_LOSSES + (["fc_loss"] if COMPUTE_FC else [])
+# stfst_loss (2026-10-18, CLAUDE.md 7.9.14B): the same-place spatio-temporal F_st, FITTED. Always
+# on -- unlike F_c it has no switch, so every batch from this revision on has the 17-column layout.
+# Appended LAST so the 16 earlier columns keep their positions.
+LOSS_NAMES = _BASE_LOSSES + (["fc_loss"] if COMPUTE_FC else []) + ["stfst_loss"]
 CSV_FIELDNAMES = ["iteration"] + PARAM_NAMES + LOSS_NAMES
 
 # Raw per-year features copied into the detailed store so offline sigma has values, not just
@@ -109,11 +113,13 @@ RAW_FEATURE_STATS = ["diversities", "divergences", "fst", "relatedness", "ld"]
 TEMPORAL_FC_OBS = Path("../data/empiricalStats/averaged_temporalFc.csv")
 TEMPORAL_FC_SIM = Path("../data/Output_Data/temporal_fc.csv")
 
-# Spatio-temporal F_st (CLAUDE.md 7.9.14B). Diagnostic with NO loss yet (no empirical target), so
-# it adds no CSV column; the per-pair file is copied into each trial's detail folder so a batch
-# can be scored offline once the target exists -- trials keep no tree sequence, so this copy is
-# the only way the statistic survives a batch.
+# Spatio-temporal F_st (CLAUDE.md 7.9.14B). The per-pair file is also copied into each trial's
+# detail folder -- trials keep no tree sequence, so that copy is the only way another summary of
+# it can be scored after a batch. Fitted through stfst_loss (see _stfst_loss) from 2026-10-18.
 STFST_SIM = Path("../data/Output_Data/spatiotemporal_fst.csv")
+# Empirical target: ToUseOnBeagles/CalcSpatiotemporalFst.py, run 2026-10-11 (stfstRun.log).
+STFST_OBS = Path("../data/empiricalStats/averaged_spatiotemporalFst.csv")
+GENETIC_DATA = Path("../data/Genetic_Data")
 
 
 # Subpops too thinly sampled for a usable pairwise Fst are dropped from the FITTED statistics --
@@ -147,6 +153,15 @@ LD_EMPIRICAL_SPEC = "4d1d1d92b25b"
 # (ToUseOnBeagles/CalcTemporalFc.py re-run 2026-09-12, with fc_common.EXCLUDED_SAMPLES applied,
 # CLAUDE.md 7.2.2H). Different spec on the two sides => fc_loss is meaningless, so it raises.
 FC_EMPIRICAL_SPEC = "49afd0877028"
+
+# The stfst_common spec the empirical spatio-temporal F_st target was computed under (stfstRun.log,
+# 2026-10-11). Different spec => different sites, bins or exclusions, so stfst_loss raises.
+STFST_EMPIRICAL_SPEC = "71d30c708bab"
+
+# stfst_loss reads the SAME-PLACE cells only: distance bin 0 (<= stfst_common.SAME_POP_KM) at
+# both cross-year gaps. The noise floor (diagnostics/stfst_floor.py) dropped their difference
+# (growth, floor/signal 97%) and the gap-8 cell alone (1.8 sd vs 2.8 sd for the mean).
+STFST_LOSS_CELLS = ((8, 0), (16, 0))
 
 
 # ---------------------------------------------------------------------------
@@ -522,13 +537,35 @@ def model(parameter):
                 f"this module.")
         outDict["temporal_fc"] = _read_temporal_fc(TEMPORAL_FC_SIM)
 
-    # Not scored, but a trial without it would lose the statistic for good (no tree sequence is
-    # kept), so its absence is an error, not a gap.
+    # Fitted (stfst_loss), so its absence is an error, not a gap.
     if not STFST_SIM.exists():
         raise FileNotFoundError(f"{STFST_SIM} was not written by AnalyzeTreeSeq "
                                 f"(calculate_spatiotemporal_fst, CLAUDE.md 7.9.14B).")
+    outDict["stfst"] = stc.read_pairs(STFST_SIM)
     return outDict
 
+
+
+def _stfst_same_place(rows):
+    """Mean of the STFST_LOSS_CELLS medians, over sites retained as in the fitted statistics
+    (n >= MIN_SUBPOP_N, minus EXCLUDED_SITES)."""
+    keep = stc.retained_sites(GENETIC_DATA, EXCLUDED_SITES)
+    summary = stc.summarise(rows, keep)
+    vals = [summary[c]["median"] for c in STFST_LOSS_CELLS]
+    if not all(np.isfinite(vals)):
+        raise ValueError(f"stfst_loss: a same-place cell has < {stc.MIN_PAIRS_PER_CELL} pairs "
+                         f"({[summary[c]['n_pairs'] for c in STFST_LOSS_CELLS]})")
+    return float(np.mean(vals)), [summary[c]["n_pairs"] for c in STFST_LOSS_CELLS]
+
+
+def _stfst_loss(obs_rows, sim_rows):
+    """|same-place mean, sim - obs| (CLAUDE.md 7.9.14B). The pair counts per cell must agree:
+    both sides use the real site coordinates, so a mismatch means different site sets."""
+    o, n_obs = _stfst_same_place(obs_rows)
+    s, n_sim = _stfst_same_place(sim_rows)
+    if n_obs != n_sim:
+        raise ValueError(f"stfst_loss: same-place pair counts differ, obs {n_obs} vs sim {n_sim}")
+    return abs(s - o)
 
 
 def calculate_losses(x, x0):
@@ -546,6 +583,8 @@ def calculate_losses(x, x0):
       - ibd_loss    : DIAGNOSTIC only (|IBD slope difference|)
       - dxy_loss    : DIAGNOSTIC only (off-diagonal)
       - genrel_loss : DIAGNOSTIC only (off-diagonal)
+      - fc_loss     : DIAGNOSTIC only since 2026-10-03 (when COMPUTE_FC)
+      - stfst_loss  : FITTED from 2026-10-18 (same-place spatio-temporal F_st, _stfst_loss)
 
     IBD is diagnostic, not fitted: the observed slope is indistinguishable from zero in all three
     years (CLAUDE.md 7.1).
@@ -596,6 +635,8 @@ def calculate_losses(x, x0):
     # and carries no year mask -- the n<4 cut is applied when the pair list is built (fc_common).
     if COMPUTE_FC:
         out["fc_loss"] = _fc_loss(x0["temporal_fc"], x["temporal_fc"])
+    # Spans years too, and applies its own site retention (_stfst_same_place).
+    out["stfst_loss"] = _stfst_loss(x["stfst"], x0["stfst"])
     if set(out) != set(LOSS_NAMES):
         raise ValueError(f"calculate_losses returned {sorted(out)} but LOSS_NAMES is "
                          f"{sorted(LOSS_NAMES)} -- the two must agree (CLAUDE.md 10.2)")
@@ -642,6 +683,16 @@ def getObservedData():
                 f"temporal-F_c target was computed under. The two sides would use different sample "
                 f"sets or filters and fc_loss would be meaningless. Re-run "
                 f"ToUseOnBeagles/CalcTemporalFc.py and set FC_EMPIRICAL_SPEC to the hash it prints.")
+
+    if stc.spec_hash() != STFST_EMPIRICAL_SPEC:
+        raise ValueError(
+            f"stfst_common spec {stc.spec_hash()} != {STFST_EMPIRICAL_SPEC}, the spec the "
+            f"empirical spatio-temporal F_st target was computed under. Re-run "
+            f"ToUseOnBeagles/CalcSpatiotemporalFst.py and set STFST_EMPIRICAL_SPEC to its hash.")
+    if not STFST_OBS.exists():
+        raise FileNotFoundError(f"empirical target {STFST_OBS} missing -- it comes from "
+                                f"ToUseOnBeagles/CalcSpatiotemporalFst.py; do NOT hand-write it.")
+    outDict["stfst"] = stc.read_pairs(STFST_OBS)
 
     if ldc.spec_hash() != LD_EMPIRICAL_SPEC:
         raise ValueError(

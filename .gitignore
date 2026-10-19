@@ -32,6 +32,9 @@ out/*_raw/
 # Batch 5 (5x5 CHTC smoke test of the re-founding prior) came back raw, not as out/batch5_raw/.
 out/batch5/
 out/batch6/
+out/batch7/
+# batch 7 re-scored with stfst_loss (diagnostics/rescore_stfst.py) -- 500 per-job files, rebuildable
+out/batch7_stfst/
 
 # HTCondor logs returned with each batch (.log/.out/.err per job, plus the zip). 1,500 files for
 # batch 3 alone; the numbers worth keeping from them are written up in CLAUDE.md 3.1.

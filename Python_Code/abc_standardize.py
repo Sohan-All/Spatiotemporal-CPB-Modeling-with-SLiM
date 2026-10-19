@@ -27,11 +27,15 @@ from pathlib import Path
 # Pooled batch results live under out/<batch>/, NOT at ../out/abc_results.csv -- that path is
 # where each CHTC job writes its own output, so a tracked file there is cloned into every job
 # and appended to (CLAUDE.md 7.6.0). Point these at the batch you mean to standardize.
-RESULTS_CSV   = Path("../out/batch3/abc_results.csv")          # input: the pass results
-RANKED_CSV    = Path("../out/batch3/abc_results_ranked.csv")   # output: results + D, sorted
-SIGMAS_JSON   = Path("../out/batch3/abc_sigmas.json")          # output: frozen sigmas
-FITTED_STATS  = ["pi_loss", "fst_loss"]                 # statistics that enter the distance D
-                                                        # (fc_loss demoted to diagnostic 2026-10-03)
+# 2026-10-18: pointed at batch 7 re-scored WITH stfst_loss (diagnostics/rescore_stfst.py ->
+# out/batch7_stfst/, then collect_batch.py --raw-dir ../out/batch7_stfst writes the pooled CSV).
+# Batches 3 and 6 have no stfst_loss and cannot be standardized with this FITTED_STATS.
+RESULTS_CSV   = Path("../out/batch7_stfst/abc_results.csv")          # input: the pass results
+RANKED_CSV    = Path("../out/batch7_stfst/abc_results_ranked.csv")   # output: results + D, sorted
+SIGMAS_JSON   = Path("../out/batch7_stfst/abc_sigmas.json")          # output: frozen sigmas
+FITTED_STATS  = ["pi_loss", "fst_loss", "stfst_loss"]   # statistics that enter the distance D
+                                                        # (fc_loss demoted to diagnostic 2026-10-03;
+                                                        # stfst_loss fitted from 2026-10-18)
 
 # BATCH 3 WEIGHTS: NOT SET YET, deliberately. They come from batch 3's own variance decomposition
 # (python ../diagnostics/collect_batch.py, section 9 prints them), by the 7.4.1 rule: weight each

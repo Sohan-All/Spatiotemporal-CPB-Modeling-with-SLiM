@@ -78,7 +78,12 @@ EXPECTED_FIELDS = list(ABC.CSV_FIELDNAMES)
 # 2026-09-22: refound_k/refound_m joined the parameter columns (the re-founding toggle, CLAUDE.md
 # 7.9.12G). Batch 3 and earlier predate them; read those with --pre-refound, which swaps in the
 # old layout for the whole invocation. Still an EXACT match -- the two layouts never pool.
-PRE_REFOUND_FIELDS = ["iteration"] + list(ABC.PRE_REFOUND_PARAM_NAMES) + list(ABC.LOSS_NAMES)
+# 2026-10-18: stfst_loss joined the loss columns, LAST (CLAUDE.md 7.9.14B). Batches 6 and 7 predate
+# it (16 columns); read them with --pre-stfst. Batch 3 predates both, so --pre-refound drops it too.
+# Batch 7 can instead be re-scored WITH the column from its detail files: rescore_stfst.py.
+_NO_STFST_LOSSES = [s for s in ABC.LOSS_NAMES if s != "stfst_loss"]
+PRE_REFOUND_FIELDS = ["iteration"] + list(ABC.PRE_REFOUND_PARAM_NAMES) + _NO_STFST_LOSSES
+PRE_STFST_FIELDS = ["iteration"] + list(ABC.PARAM_NAMES) + _NO_STFST_LOSSES
 
 # Earlier layouts, recognised ONLY so the error message can say which batch a file came from
 # instead of "header does not match". Built from the base columns, not from EXPECTED_FIELDS, so
@@ -91,6 +96,9 @@ LEGACY_LAYOUTS = {
         _BASE_FIELDS + list(ABC._BASE_LOSSES),
     "an F_c batch before the re-founding toggle, e.g. batch 3 (14 columns) -- use --pre-refound":
         _BASE_FIELDS + list(ABC._BASE_LOSSES) + ["fc_loss"],
+    "a batch before stfst_loss, e.g. batch 6 or 7 (16 columns) -- use --pre-stfst, or "
+    "rescore_stfst.py for batch 7":
+        ["iteration"] + list(ABC.PARAM_NAMES) + list(ABC._BASE_LOSSES) + ["fc_loss"],
 }
 
 LOSSES = list(ABC.LOSS_NAMES)
@@ -102,8 +110,10 @@ LOSSES = list(ABC.LOSS_NAMES)
 # analysed with ["pi_loss", "fst_loss", "ld_loss"]; to re-run that, set this back AND COMPUTE_FC=0.
 # 2026-10-03: fc_loss DEMOTED to diagnostic (CLAUDE.md 7.9.14A/E) -- still computed (COMPUTE_FC stays
 # ON) and still reported, but not weighted. Batches 3-6 were analysed with fc_loss in this list.
+# 2026-10-18: stfst_loss FITTED (CLAUDE.md 7.9.14B). --pre-refound / --pre-stfst drop it, since
+# those batches have no such column.
 # Validated against LOSSES below so a rename cannot leave a dangling name.
-FITTED = ["pi_loss", "fst_loss"]
+FITTED = ["pi_loss", "fst_loss", "stfst_loss"]
 _unknown = [f for f in FITTED if f not in LOSSES]
 if _unknown:
     raise SystemExit(f"FITTED names not in LOSSES: {_unknown}. fc_loss needs COMPUTE_FC=1 (the "
@@ -121,7 +131,10 @@ PARAMS = ["pop", "total_migration", "m", "numClusters", "mutation_rate", "refoun
 # Batches 1 and 2 ran at the old constants, so these floors do not describe them.
 NOISE_FLOOR = {"pi_loss": 0.00170, "fst_loss": 0.000258, "ld_loss": 0.000429,
                "ibd_loss": 0.000114, "dxy_loss": 0.000096, "genrel_loss": 6.6e-07,
-               "fc_loss": 0.00222}
+               "fc_loss": 0.00222,
+               # stfst_floor.py, 2026-10-18: POPMULT 5000, 33 demes, m 1e-4, tm 0.15, 6 reps --
+               # a DIFFERENT parameter point from the rest of this table (CLAUDE.md 7.9.14B)
+               "stfst_loss": 0.000529}
 NEI_SCALED = {}   # empty since 2026-09-12: the floors above are measured on Hudson F_st
 
 PRIOR_POP = (2000.0, 25000.0)      # ABCAnalysisNoRedis.py -- U(2000, 25000) since 2026-08-26
@@ -689,15 +702,25 @@ def main():
     p.add_argument("--no-write", action="store_true", help="report only; write nothing")
     p.add_argument("--pre-refound", action="store_true",
                    help="read a batch from before the re-founding toggle (batch 3 and earlier)")
+    p.add_argument("--pre-stfst", action="store_true",
+                   help="read a batch from before stfst_loss (batches 6 and 7, 16 columns)")
     p.add_argument("--by-arm", action="store_true",
                    help="run sections 3-9 separately on the re-founding ON and OFF arms "
                         "instead of pooled (TODO 9.6 step 4)")
     args = p.parse_args()
 
+    global EXPECTED_FIELDS, PARAMS
+    if args.pre_refound and args.pre_stfst:
+        raise SystemExit("--pre-refound already implies no stfst_loss; pass one of the two.")
     if args.pre_refound:
-        global EXPECTED_FIELDS, PARAMS
         EXPECTED_FIELDS = PRE_REFOUND_FIELDS
         PARAMS = [c for c in PARAMS if c in EXPECTED_FIELDS]
+    elif args.pre_stfst:
+        EXPECTED_FIELDS = PRE_STFST_FIELDS
+    if args.pre_refound or args.pre_stfst:
+        # in place: every report section reads these module-level lists
+        LOSSES.remove("stfst_loss")
+        FITTED.remove("stfst_loss")
 
     raw_dir = Path(args.raw_dir)
     out_path = Path(args.out)

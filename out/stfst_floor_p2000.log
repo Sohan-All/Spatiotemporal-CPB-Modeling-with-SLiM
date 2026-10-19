@@ -1,0 +1,139 @@
+POPMULT=2000.0 x8  m=0.0001 tm=0.15 demes=33 (~202 per deme)  refound K=-1  stfst spec 71d30c708bab  git 7b77fc9
+  observed sp8=0.00075 sp16=0.00078 (pairs 29/18)
+
+=== rep 1/8  [20261018-173107] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2640 -> 0.0808; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2507 -> 0.0827; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2487 -> 0.0980; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19195 over 19 field pairs
+      t16: F_c = 0.19596 over 9 field pairs
+       t8: F_c = 0.18834 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.6 min, peak python 829 MB / children 315 MB
+  sp8=0.00216  sp16=0.00391  sp_mean=0.00304  sp_growth=0.00175  sp_loss=0.00227
+  pi=0.03512 fst=0.01358 ld=0.004307 ibd=0.01164 dxy=0.000474 genrel=0.0002332 fc=0.005711
+
+=== rep 2/8  [20261018-173343] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2954 -> 0.0848; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.3495 -> 0.0817; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.3383 -> 0.0931; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19065 over 19 field pairs
+      t16: F_c = 0.19577 over 9 field pairs
+       t8: F_c = 0.18605 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.7 min, peak python 845 MB / children 330 MB
+  sp8=0.00279  sp16=0.00708  sp_mean=0.00494  sp_growth=0.00429  sp_loss=0.00417
+  pi=0.02583 fst=0.01337 ld=0.003906 ibd=0.01101 dxy=0.0003445 genrel=0.0002232 fc=0.004469
+
+=== rep 3/8  [20261018-173622] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2130 -> 0.0835; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2050 -> 0.0804; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2271 -> 0.1025; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19524 over 19 field pairs
+      t16: F_c = 0.20187 over 9 field pairs
+       t8: F_c = 0.18927 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.8 min, peak python 840 MB / children 323 MB
+  sp8=0.00285  sp16=0.00424  sp_mean=0.00355  sp_growth=0.00139  sp_loss=0.00278
+  pi=0.03264 fst=0.01339 ld=0.00362 ibd=0.01121 dxy=0.0004429 genrel=0.000225 fc=0.009132
+
+=== rep 4/8  [20261018-173912] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2070 -> 0.0814; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.1934 -> 0.0784; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2196 -> 0.1025; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19650 over 19 field pairs
+      t16: F_c = 0.20458 over 9 field pairs
+       t8: F_c = 0.18923 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.7 min, peak python 848 MB / children 349 MB
+  sp8=0.00244  sp16=0.00441  sp_mean=0.00343  sp_growth=0.00197  sp_loss=0.00266
+  pi=0.03801 fst=0.01283 ld=0.004833 ibd=0.01081 dxy=0.0005248 genrel=0.0002154 fc=0.01046
+
+=== rep 5/8  [20261018-174157] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2199 -> 0.0786; crosses halfway in bin 56-100 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2148 -> 0.0793; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2374 -> 0.0972; crosses halfway in bin 56-100 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19513 over 19 field pairs
+      t16: F_c = 0.20021 over 9 field pairs
+       t8: F_c = 0.19056 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.7 min, peak python 852 MB / children 322 MB
+  sp8=0.00297  sp16=0.00444  sp_mean=0.00370  sp_growth=0.00147  sp_loss=0.00294
+  pi=0.02357 fst=0.01286 ld=0.004448 ibd=0.01082 dxy=0.0003 genrel=0.0002193 fc=0.008944
+
+=== rep 6/8  [20261018-174440] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2063 -> 0.0837; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2015 -> 0.0824; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2086 -> 0.0930; crosses halfway in bin 562-1000 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19268 over 19 field pairs
+      t16: F_c = 0.19695 over 9 field pairs
+       t8: F_c = 0.18883 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.6 min, peak python 852 MB / children 306 MB
+  sp8=0.00197  sp16=0.00518  sp_mean=0.00358  sp_growth=0.00321  sp_loss=0.00282
+  pi=0.06216 fst=0.01382 ld=0.003509 ibd=0.01184 dxy=0.0008104 genrel=0.0002326 fc=0.00645
+
+=== rep 7/8  [20261018-174717] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.3781 -> 0.0832; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.3890 -> 0.0829; crosses halfway in bin 100-178 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.3462 -> 0.0999; crosses halfway in bin 178-316 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19770 over 19 field pairs
+      t16: F_c = 0.19781 over 9 field pairs
+       t8: F_c = 0.19760 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.7 min, peak python 846 MB / children 288 MB
+  sp8=0.00612  sp16=0.00747  sp_mean=0.00679  sp_growth=0.00135  sp_loss=0.00603
+  pi=0.0256 fst=0.0146 ld=0.003295 ibd=0.01289 dxy=0.0003152 genrel=0.0002565 fc=0.01127
+
+=== rep 8/8  [20261018-174957] ===
+Simplifying tree sequence...
+Simulating mutations...
+LD decay (ld_common spec 4d1d1d92b25b) -- the empirical side must print the same hash...
+    2023: mean r^2 0.2427 -> 0.0840; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2019: mean r^2 0.2426 -> 0.0812; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+    2015: mean r^2 0.2720 -> 0.0986; crosses halfway in bin 316-562 bp   [spec 4d1d1d92b25b]
+Temporal F_c (fc_common spec 49afd0877028) -- the empirical side must print the same hash...
+      all: F_c = 0.19496 over 19 field pairs
+      t16: F_c = 0.19695 over 9 field pairs
+       t8: F_c = 0.19316 over 10 field pairs
+Spatio-temporal F_st (stfst_common spec 71d30c708bab)...
+    1830 site pairs written
+  2.7 min, peak python 774 MB / children 309 MB
+  sp8=0.00421  sp16=0.00322  sp_mean=0.00371  sp_growth=-0.00099  sp_loss=0.00295
+  pi=0.0386 fst=0.01351 ld=0.004292 ibd=0.01153 dxy=0.0005219 genrel=0.000227 fc=0.008615
+restored 19 files from backup
