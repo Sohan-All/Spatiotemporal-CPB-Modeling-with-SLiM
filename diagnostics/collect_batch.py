@@ -110,10 +110,11 @@ LOSSES = list(ABC.LOSS_NAMES)
 # analysed with ["pi_loss", "fst_loss", "ld_loss"]; to re-run that, set this back AND COMPUTE_FC=0.
 # 2026-10-03: fc_loss DEMOTED to diagnostic (CLAUDE.md 7.9.14A/E) -- still computed (COMPUTE_FC stays
 # ON) and still reported, but not weighted. Batches 3-6 were analysed with fc_loss in this list.
-# 2026-10-18: stfst_loss FITTED (CLAUDE.md 7.9.14B). --pre-refound / --pre-stfst drop it, since
-# those batches have no such column.
+# 2026-10-18: stfst_loss FITTED (CLAUDE.md 7.9.14B). 2026-10-31: DEMOTED to a validation target --
+# it leaks 2023 into the hold-out and its leak-free part narrows no prediction. Still computed and
+# reported. --pre-refound / --pre-stfst drop it from LOSSES, since those batches have no such column.
 # Validated against LOSSES below so a rename cannot leave a dangling name.
-FITTED = ["pi_loss", "fst_loss", "stfst_loss"]
+FITTED = ["pi_loss", "fst_loss"]
 _unknown = [f for f in FITTED if f not in LOSSES]
 if _unknown:
     raise SystemExit(f"FITTED names not in LOSSES: {_unknown}. fc_loss needs COMPUTE_FC=1 (the "
@@ -720,7 +721,8 @@ def main():
     if args.pre_refound or args.pre_stfst:
         # in place: every report section reads these module-level lists
         LOSSES.remove("stfst_loss")
-        FITTED.remove("stfst_loss")
+        if "stfst_loss" in FITTED:
+            FITTED.remove("stfst_loss")
 
     raw_dir = Path(args.raw_dir)
     out_path = Path(args.out)

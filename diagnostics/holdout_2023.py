@@ -40,7 +40,9 @@ CLAUDE.md 7.9.16). The batch CSVs' losses were scored against the OLD target, so
 cannot pass; instead every trial must reproduce, exactly, an earlier holdout_trials.csv (from a run
 that passed the CSV check) on everything the target change cannot touch: the per-year losses of
 the years whose target is unchanged, and the simulated 2023 summaries. Only --changed-years
-(default 2023) may differ.
+(default 2023) may differ. Sources absent from the reference file (2026-10-31: batch 7) are checked
+against their own batch CSV instead, so their CSV losses must already use the current targets.
+--changed-years with no years (v4 against v3, same targets) demands every column match.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -58,6 +60,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = [  # (label, dir with abc_results_<job>.csv + detailed_sim_results_<job>/, keep-row filter)
     ("batch3", ROOT / "out" / "batch3_raw", lambda r: True),
     ("batch6off", ROOT / "out" / "batch6", lambda r: int(float(r["refound_k"])) == -1),
+    # 2026-10-31 (TODO step 2): batch 7, persistent demes, scored against the CURRENT targets, so its
+    # own CSV losses are the self-check even under --verify-against (see main)
+    ("batch7", ROOT / "out" / "batch7", lambda r: True),
 ]
 YEARS = ["2015", "2019", "2023"]
 FIT_YEARS = ["2015", "2019"]
@@ -163,7 +168,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "out" / "holdout"))
     ap.add_argument("--verify-against", default=None,
                     help="earlier holdout_trials.csv to verify against instead of the batch CSVs")
-    ap.add_argument("--changed-years", nargs="+", default=["2023"])
+    ap.add_argument("--changed-years", nargs="*", default=["2023"])
     args = ap.parse_args()
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -185,20 +190,29 @@ def main():
     src = np.array([r["source"] for r in rows])
     print(f"Loaded {n} trials: " + ", ".join(f"{s} {int((src == s).sum())}" for s in np.unique(src)))
 
-    if args.verify_against is None:
+    def csv_check(sel, what):
         # --- self-check: per-year losses must reproduce the CSV (production's mean over years)
         for s in ["pi", "fst"]:
-            recon = np.nanmean(np.column_stack([T[f"{s}_{y}"] for y in YEARS]), axis=1)
-            bad = ~np.isclose(recon, T[f"csv_{s}_loss"], rtol=1e-9, atol=1e-15)
+            recon = np.nanmean(np.column_stack([T[f"{s}_{y}"][sel] for y in YEARS]), axis=1)
+            bad = ~np.isclose(recon, T[f"csv_{s}_loss"][sel], rtol=1e-9, atol=1e-15)
             if bad.any():
-                raise SystemExit(f"{s}_loss: {int(bad.sum())} trials do not reproduce the CSV "
-                                 f"(max abs diff {np.max(np.abs(recon - T[f'csv_{s}_loss'])):.3g})")
-        print("Self-check: per-year pi/fst losses reproduce the CSV losses for every trial.")
+                raise SystemExit(f"{s}_loss: {int(bad.sum())} {what} trials do not reproduce the CSV "
+                                 f"(max abs diff {np.max(np.abs(recon[bad] - T[f'csv_{s}_loss'][sel][bad])):.3g})")
+        print(f"Self-check: per-year pi/fst losses reproduce the CSV losses for every {what} trial "
+              f"({int(sel.sum())}).")
+
+    if args.verify_against is None:
+        csv_check(np.ones(n, bool), "")
     else:
         # --- self-check against an earlier run: what the target change cannot touch must match
         ref = {(r["source"], int(r["job_id"]), int(r["iteration"])): r
                for r in csv.DictReader(open(args.verify_against, newline=""))}
-        keys = [(s, int(j), int(i)) for s, j, i in zip(src, T["job_id"], T["iteration"])]
+        ref_src = {k[0] for k in ref}
+        in_ref = np.isin(src, sorted(ref_src))
+        if (~in_ref).any():   # sources the reference never saw: their own CSV is the check
+            csv_check(~in_ref, "+".join(sorted(set(src[~in_ref]))))
+        keys = [(s, int(j), int(i)) for s, j, i in zip(src[in_ref], T["job_id"][in_ref],
+                                                       T["iteration"][in_ref])]
         if set(keys) != set(ref):
             raise SystemExit(f"--verify-against: trial sets differ ({len(set(keys) ^ set(ref))} "
                              f"trials in one but not the other)")
@@ -206,17 +220,17 @@ def main():
                + [f"sim_{k}" for k in SUMMARIES]
         for c in cols:
             refv = np.array([float(ref[k][c]) for k in keys])
-            bad = ~np.isclose(T[c], refv, rtol=1e-9, atol=1e-15)
+            bad = ~np.isclose(T[c][in_ref], refv, rtol=1e-9, atol=1e-15)
             if bad.any():
                 raise SystemExit(f"--verify-against: {c} differs in {int(bad.sum())} trials "
-                                 f"(max abs diff {np.max(np.abs(T[c] - refv)):.3g})")
+                                 f"(max abs diff {np.max(np.abs(T[c][in_ref] - refv)):.3g})")
         for y in args.changed_years:
             for s in ["pi", "fst"]:
                 refv = np.array([float(ref[k][f"{s}_{y}"]) for k in keys])
                 print(f"  {s}_{y}: mean loss {refv.mean():.6f} in the reference -> "
-                      f"{T[f'{s}_{y}'].mean():.6f} now (target changed)")
+                      f"{T[f'{s}_{y}'][in_ref].mean():.6f} now (target changed)")
         print(f"Self-check: {len(cols)} target-independent columns reproduce {args.verify_against} "
-              f"for every trial.")
+              f"for every trial of {sorted(ref_src)} ({len(keys)}).")
 
     L = {s: np.mean(np.column_stack([T[f"{s.split('_')[0]}_{y}"] for y in FIT_YEARS]), axis=1)
          for s in FITTED}
@@ -279,7 +293,9 @@ def main():
     show(primary, f"PRIMARY: demographic-R2 weights, top {ACCEPT:.0%}")
     sens = {"equal_w_5pct": run(W_eq, ACCEPT), "r2_w_20pct": run(W_r2, 0.20),
             "batch3_only": run(W_r2, ACCEPT, src == "batch3"),
-            "batch6off_only": run(W_r2, ACCEPT, src == "batch6off")}
+            "batch6off_only": run(W_r2, ACCEPT, src == "batch6off"),
+            "batch7_only": run(W_r2, ACCEPT, src == "batch7"),
+            "r2_w_1pct": run(W_r2, 0.01)}
     for k, r in sens.items():
         show(r, f"SENSITIVITY: {k}")
 

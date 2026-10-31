@@ -35,6 +35,11 @@ out/batch6/
 out/batch7/
 # batch 7 re-scored with stfst_loss (diagnostics/rescore_stfst.py) -- 500 per-job files, rebuildable
 out/batch7_stfst/
+# Hold-out outputs from 2026-10-22 on (holdout_v4, holdout_stfst*), rebuildable in minutes from the
+# batch detail files; results are written up in CLAUDE.md 7.9.14B / 7.9.15. holdout..holdout_v3 stay tracked.
+out/holdout_v4/
+out/holdout_stfst/
+out/holdout_stfst_2015/
 
 # HTCondor logs returned with each batch (.log/.out/.err per job, plus the zip). 1,500 files for
 # batch 3 alone; the numbers worth keeping from them are written up in CLAUDE.md 3.1.

@@ -98,7 +98,8 @@ _BASE_LOSSES = ["pi_loss", "fst_loss", "ld_loss", "ibd_loss", "dxy_loss", "genre
 # it off. AnalyzeTreeSeq reads the SAME variable with the same default and the two must agree --
 # with it on, both sides are required and a missing file raises.
 COMPUTE_FC = bool(int(__import__("os").environ.get("COMPUTE_FC", "1")))
-# stfst_loss (2026-10-18, CLAUDE.md 7.9.14B): the same-place spatio-temporal F_st, FITTED. Always
+# stfst_loss (2026-10-18, CLAUDE.md 7.9.14B): the same-place spatio-temporal F_st; fitted until
+# 2026-10-31, now a VALIDATION target (not in D) -- still computed every trial. Always
 # on -- unlike F_c it has no switch, so every batch from this revision on has the 17-column layout.
 # Appended LAST so the 16 earlier columns keep their positions.
 LOSS_NAMES = _BASE_LOSSES + (["fc_loss"] if COMPUTE_FC else []) + ["stfst_loss"]
@@ -584,7 +585,7 @@ def calculate_losses(x, x0):
       - dxy_loss    : DIAGNOSTIC only (off-diagonal)
       - genrel_loss : DIAGNOSTIC only (off-diagonal)
       - fc_loss     : DIAGNOSTIC only since 2026-10-03 (when COMPUTE_FC)
-      - stfst_loss  : FITTED from 2026-10-18 (same-place spatio-temporal F_st, _stfst_loss)
+      - stfst_loss  : VALIDATION only since 2026-10-31 (fitted 2026-10-18; _stfst_loss)
 
     IBD is diagnostic, not fitted: the observed slope is indistinguishable from zero in all three
     years (CLAUDE.md 7.1).

@@ -12,11 +12,14 @@ which is its own pilot batch. This script:
   4. writes a ranked CSV and freezes the sigmas to a JSON file.
 
 FITTED (enter D):      pi_loss (log-space), fst_loss               -- from 2026-10-03
-DIAGNOSTIC (not in D): fc_loss, ibd_loss, dxy_loss, genrel_loss, ld_loss -- posterior-predictive
-                       checks only (ld_loss is retired as a fitted statistic, CLAUDE.md 7.5;
-                       fc_loss demoted 2026-10-03, CLAUDE.md 7.9.14A/E: its misfit is in the
-                       simulated measurement model, not drift, and the drift it was meant to read
-                       is several times smaller than that error). fc_loss was fitted batch 3-6.
+DIAGNOSTIC (not in D): fc_loss, stfst_loss, ibd_loss, dxy_loss, genrel_loss, ld_loss --
+                       posterior-predictive checks only (ld_loss is retired as a fitted statistic,
+                       CLAUDE.md 7.5; fc_loss demoted 2026-10-03, CLAUDE.md 7.9.14A/E: its misfit
+                       is in the simulated measurement model, not drift, and the drift it was meant
+                       to read is several times smaller than that error). fc_loss was fitted batch
+                       3-6. stfst_loss was fitted 2026-10-18 to 2026-10-31 and demoted to a
+                       VALIDATION target (CLAUDE.md 7.9.14B): it leaks 2023 into the hold-out, and
+                       its leak-free part narrows no prediction.
 """
 import json
 import numpy as np
@@ -29,13 +32,14 @@ from pathlib import Path
 # and appended to (CLAUDE.md 7.6.0). Point these at the batch you mean to standardize.
 # 2026-10-18: pointed at batch 7 re-scored WITH stfst_loss (diagnostics/rescore_stfst.py ->
 # out/batch7_stfst/, then collect_batch.py --raw-dir ../out/batch7_stfst writes the pooled CSV).
-# Batches 3 and 6 have no stfst_loss and cannot be standardized with this FITTED_STATS.
+# 2026-10-31: stfst_loss demoted, so batches 3 and 6 can be standardized again (after re-scoring
+# against the current targets, TODO step 2).
 RESULTS_CSV   = Path("../out/batch7_stfst/abc_results.csv")          # input: the pass results
 RANKED_CSV    = Path("../out/batch7_stfst/abc_results_ranked.csv")   # output: results + D, sorted
 SIGMAS_JSON   = Path("../out/batch7_stfst/abc_sigmas.json")          # output: frozen sigmas
-FITTED_STATS  = ["pi_loss", "fst_loss", "stfst_loss"]   # statistics that enter the distance D
-                                                        # (fc_loss demoted to diagnostic 2026-10-03;
-                                                        # stfst_loss fitted from 2026-10-18)
+FITTED_STATS  = ["pi_loss", "fst_loss"]   # statistics that enter the distance D
+                                          # (fc_loss demoted to diagnostic 2026-10-03; stfst_loss
+                                          # fitted 2026-10-18, demoted to validation 2026-10-31)
 
 # BATCH 3 WEIGHTS: NOT SET YET, deliberately. They come from batch 3's own variance decomposition
 # (python ../diagnostics/collect_batch.py, section 9 prints them), by the 7.4.1 rule: weight each
