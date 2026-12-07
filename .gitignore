@@ -44,3 +44,5 @@ out/holdout_stfst_2015/
 # HTCondor logs returned with each batch (.log/.out/.err per job, plus the zip). 1,500 files for
 # batch 3 alone; the numbers worth keeping from them are written up in CLAUDE.md 3.1.
 out/*_log/
+# TODO step 4: simulated GL inputs for LocalNgsRelate (diagnostics/sim_gl.py), regenerable
+out/sim_gl/

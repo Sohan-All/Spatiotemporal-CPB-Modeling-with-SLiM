@@ -1,0 +1,66 @@
+3550 (chromosome, pair) results over chromosomes [3, 4, 7, 8, 9, 12, 13, 14, 16, 17]
+
+per chromosome: called = dll > 2.0 and a < ceiling; ceiling = dll > 2.0, a at ceiling
+chr   n_sites    family called/ceil       s85 called/ceil    within called/ceil   between called/ceil   between dll 99th
+  3      672         3/1   of 10           1/0   of 5            0/0   of 40           0/9   of 300        3.11
+  4      661         6/1   of 10           1/0   of 5            0/1   of 40           0/16  of 300        4.33
+  7      618         1/3   of 10           1/0   of 5            0/0   of 40           0/10  of 300        4.63
+  8      578         6/0   of 10           1/0   of 5            0/1   of 40           0/8   of 300        3.79
+  9      543         5/0   of 10           1/0   of 5            0/1   of 40           0/9   of 300        3.91
+ 12      486         3/2   of 10           1/0   of 5            0/2   of 40           2/6   of 300        2.65
+ 13      447         4/2   of 10           1/0   of 5            0/0   of 40           1/8   of 300        2.68
+ 14      429         5/1   of 10           1/0   of 5            0/1   of 40           1/7   of 300        3.64
+ 16      316         6/1   of 10           0/2   of 5            0/2   of 40           0/7   of 300        3.34
+ 17      291         5/1   of 10           1/0   of 5            0/2   of 40           2/7   of 300        3.18
+
+over all chromosomes, per pair: how many chromosomes called
+  family     10 pairs: called on >=1 chr   10, >=3 chr    9; median 4.0, max 6
+  s85         5 pairs: called on >=1 chr    1, >=3 chr    1; median 0, max 9
+  within     40 pairs: called on >=1 chr    0, >=3 chr    0; median 0.0, max 0
+  between   300 pairs: called on >=1 chr    6, >=3 chr    0; median 0.0, max 1
+
+family and S85 pairs, per chromosome: mean posterior IBD (Post1+Post2); * = called
+                3     4     7     8     9    12    13    14    16    17   called  chr>0.9  mean_ibd2
+ S175-S176  0.05  0.00  0.02  0.14* 0.00  0.22* 0.78* 0.93* 0.91* 0.25      5/10      2    0.001
+ S175-S177  0.00  0.00  1.00  0.91* 0.03  0.00  0.00  0.81* 0.19* 0.32*     4/10      2    0.001
+ S175-S178  1.00  0.78* 1.00  0.75* 0.96* 1.00  1.00  0.11  0.77  0.70*     4/10      5    0.005
+ S175-S179  0.02  0.00  0.08  0.67* 0.79* 0.06  0.74* 0.93* 0.83* 0.40*     6/10      1    0.001
+ S176-S177  0.44* 1.00* 0.00  0.05  0.45* 0.00  0.13  0.79* 0.00  0.05      4/10      1    0.000
+ S176-S178  0.00  0.85* 0.00  0.63* 0.77* 0.10  0.67* 0.00  1.00* 0.74*     6/10      1    0.001
+ S176-S179  0.83* 1.00  1.00  0.08  0.01  1.00  1.00  1.00  0.99* 0.43      2/10      6    0.042
+ S177-S178  0.00  0.99* 0.83* 0.04  0.76* 0.92* 0.01  0.04  0.19  0.00      4/10      2    0.001
+ S177-S179  0.80* 0.79* 0.08  0.86* 0.00  0.32  0.00  0.82* 0.00  0.62*     5/10      0    0.001
+ S178-S179  0.03  0.87* 0.00  0.05  0.04  0.35* 0.77* 0.00  0.99* 0.00      4/10      1    0.001
+  S85-S175  0.04  0.00  0.00  0.00  0.00  0.00  0.00  0.04  0.00  0.00      0/10      0    0.000
+  S85-S176  0.11  0.06  0.00  0.00  0.01  0.00  0.00  0.00  0.18  0.06      0/10      0    0.000
+  S85-S177  0.76* 1.00* 1.00* 0.80* 0.74* 1.00* 0.80* 0.90* 0.84  0.76*     9/10      4    0.004
+  S85-S178  0.00  0.00  0.00  0.00  0.00  0.00  0.02  0.00  0.29  0.00      0/10      0    0.002
+  S85-S179  0.00  0.02  0.00  0.00  0.01  0.00  0.00  0.00  0.01  0.01      0/10      0    0.000
+  (parent-offspring: IBD1 on EVERY chromosome, mean_ibd near 1 and mean_ibd2 near 0)
+
+candidate blocks (>= 5 random-pair ceiling hits sharing a 1 Mb bin) -> lnr_blocks.tsv:
+  chr12: 40.0-51.0 Mb  (peak 6 pairs)
+  chr17: 0.0-32.0 Mb  (peak 7 pairs)
+
+long-segment sharing, segments per pair per Morgan of analysed map -> lnr_segments.tsv
+                             pairs  M/pair          all tracts             on called chr only       pairs w/
+                                              >=2cM    >=4cM    >=8cM    >=2cM    >=4cM    >=8cM   called seg
+  family                       10    5.25    0.9518   0.9518   0.9518   0.7234   0.7234   0.7234     10
+  s85 x Mortensen9              5    5.25    0.3807   0.3807   0.3807   0.3426   0.3426   0.3426      1
+  within, unrelated            40    5.25    0.0286   0.0286   0.0286   0.0000   0.0000   0.0000      0
+  between, unrelated          300    5.25    0.0279   0.0266   0.0209   0.0038   0.0038   0.0032      6
+    between, same year         94    5.25    0.0223   0.0223   0.0223   0.0000   0.0000   0.0000      0
+    between, cross-year       206    5.25    0.0305   0.0286   0.0203   0.0055   0.0055   0.0046      6
+
+unrelated between-site pairs, per chromosome: segments >= 2 cM per pair per Morgan (all / called chr only) -- a flat background should look the same on every chromosome
+  chr3    0.70 M    0.0144    0.0000
+  chr4    0.68 M    0.0244    0.0000
+  chr7    0.65 M    0.0103    0.0000
+  chr8    0.59 M    0.0169    0.0000
+  chr9    0.57 M    0.0233    0.0000
+  chr12   0.51 M    0.0526    0.0132
+  chr13   0.47 M    0.0355    0.0071
+  chr14   0.45 M    0.0222    0.0074
+  chr16   0.33 M    0.0305    0.0000
+  chr17   0.31 M    0.0861    0.0215
+  (sim probe, TRUE segments, deme 421-843: between-deme >= 2 cM ~0.08-0.15 per pair per Morgan; falls ~1/N, and real N is likely far larger)
