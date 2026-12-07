@@ -1,5 +1,8 @@
 """TODO step 4 (CLAUDE.md 7.9.18): simulated genotype likelihoods for LocalNgsRelate calibration.
 
+Every output is written with Unix line endings (LF_ONLY below): the files run on Linux, and a
+Windows CR-LF in pilot_cmds.txt breaks every command ("sh: Bad fd number", 2026-12-06).
+
 Question: at the real data's depth and thinning, how many TRUE IBD segments of each length does
 LocalNgsRelate call, and how many false ones? Without that, the real between-site null
 (~0.004 called segments >= 2 cM per pair per Morgan, 2026-12-06) cannot be read as a bound on N.
@@ -93,6 +96,7 @@ YEAR = {0: 2023, 1: 2019, 2: 2015}
 MAXT_TRUTH = 1000            # a 1 cM segment is ~50 generations old; >1000 is negligibly short
 TRUTH_MIN_CM = 1.0
 SEG_MIN_CM = 2.0
+LF_ONLY = dict(newline=chr(10))   # never let Windows write CR-LF into files read on Linux
 N_WITHIN, N_BETWEEN, N_TRUE_WITHIN, N_TRUE_BETWEEN = 40, 300, 60, 200
 rng = np.random.default_rng(args.seed)
 prng = random.Random(args.seed)
@@ -175,6 +179,19 @@ def true_segments(ts, n_ind):
     return out
 
 
+# LocalNgsRelate reads every beagle line with gzgets into a fixed 16384-byte buffer (LENS in
+# filehandlingfunctions.cpp, readBeagle) and segfaults on atof(NULL) when a line is longer: 693
+# individuals at ANGSD's 6 decimals is ~18.7 KB (crashed 2026-12-06); the real 481 is ~13 KB.
+# So GLs are written with 5 decimals and no leading zero ('.88588', '1', '0'), <= 6 chars, which
+# keeps 693 individuals at ~14.6 KB. Values below 5e-6 print as 0 (ANGSD's own cut is 5e-7).
+LNR_LINE_MAX = 16383
+
+
+def gl_str(x):
+    s = f"{x:.5f}".rstrip("0").rstrip(".")
+    return s[1:] if s.startswith("0.") else (s or "0")
+
+
 def write_gl(ts, rep, n_ind):
     """Walk sites with PrepLocalNgsRelate's rule; write chr{rep}_pilot.beagle.gz / .freq."""
     prefix = prep.PREFIX.format(c=rep)
@@ -183,7 +200,7 @@ def write_gl(ts, rep, n_ind):
     last_kept = -10 ** 12
     n_seen = n_kept = n_unread = n_maf = 0
     freqs, unread_frac = [], []
-    with gzip.open(OUT / f"{prefix}.beagle.gz", "wt") as g:
+    with gzip.open(OUT / f"{prefix}.beagle.gz", "wt", **LF_ONLY) as g:
         g.write("marker\tallele1\tallele2\t" + "\t".join(f"Ind{i}\tInd{i}\tInd{i}" for i in range(n_ind))
                 + "\n")
         for v in ts.variants():
@@ -215,8 +232,11 @@ def write_gl(ts, rep, n_ind):
             n_kept += 1
             freqs.append(p)
             unread_frac.append(unread)
-            g.write(f"{rep}_{pos}\t0\t2\t" + "\t".join(f"{x:.6f}" for x in gl.ravel()) + "\n")
-    with open(OUT / f"{prefix}.freq", "w") as f:
+            line = f"{rep}_{pos}\t0\t2\t" + "\t".join(gl_str(x) for x in gl.ravel()) + "\n"
+            if len(line) > LNR_LINE_MAX:
+                raise SystemExit(f"beagle line {len(line)} bytes > LocalNgsRelate's {LNR_LINE_MAX}")
+            g.write(line)
+    with open(OUT / f"{prefix}.freq", "w", **LF_ONLY) as f:
         for p in freqs:
             f.write(f"{p:.6f}\n")
     uf = np.mean(unread_frac, axis=0)
@@ -274,12 +294,12 @@ for cls, pool, cap in (("truewithin", cw, N_TRUE_WITHIN), ("truebetween", cb, N_
         pairs.append((cls, a, b))
 meta["carriers_available"] = {"within": len(cw), "between": len(cb)}
 
-with open(OUT / "pilot_pairs.tsv", "w") as fp:
+with open(OUT / "pilot_pairs.tsv", "w", **LF_ONLY) as fp:
     fp.write("class\tsample_a\tsample_b\tsite_a\tsite_b\tidx_a\tidx_b\tfixk2to0\tbase\n")
     for cls, a, b in pairs:
         sa, sb = labels[a][0], labels[b][0]
         fp.write(f"{cls}\t{sa}\t{sb}\t{labels[a][1]}\t{labels[b][1]}\t{a}\t{b}\t1\t{cls}_{sa}_{sb}\n")
-with open(OUT / "pilot_cmds.txt", "w") as fc:
+with open(OUT / "pilot_cmds.txt", "w", **LF_ONLY) as fc:
     for rep in range(1, args.reps + 1):
         (OUT / "lnr_out" / f"chr{rep}").mkdir(parents=True, exist_ok=True)
         prefix = prep.PREFIX.format(c=rep)
@@ -288,7 +308,7 @@ with open(OUT / "pilot_cmds.txt", "w") as fc:
             fc.write(f"{prep.LNR} -gbeagle {prefix} -f {prefix}.freq -n {n_ind} -a {a} -b {b} "
                      f"-N {prep.N_ROUNDS} -fixk2to0 1 -O {out} > {out}.fulllog 2>&1\n")
 paired = {(a, b) for _, a, b in pairs}
-with open(OUT / "truth_segments.tsv", "w") as ft:
+with open(OUT / "truth_segments.tsv", "w", **LF_ONLY) as ft:
     ft.write("chr\tsample_a\tsample_b\tstart\tend\tcM\ttmrca_min\n")
     for (rep, a, b), segs in sorted(truth.items()):
         if (a, b) in paired:
@@ -297,7 +317,7 @@ with open(OUT / "truth_segments.tsv", "w") as ft:
                          f"{(r - l) * CM_PER_SIMBP:.3f}\t{t:.1f}\n")
 meta["pairs"] = {c: sum(p[0] == c for p in pairs) for c in ("within", "between", "truewithin", "truebetween")}
 meta["commands"] = args.reps * len(pairs)
-(OUT / "sim_meta.json").write_text(json.dumps(meta, indent=1))
+(OUT / "sim_meta.json").write_text(json.dumps(meta, indent=1), **LF_ONLY)
 shutil.copy(ROOT / "ToUseOnBeagles" / "SummarizeLocalNgsRelate.py", OUT)
 shutil.copy(ROOT / "diagnostics" / "sim_gl_compare.py", OUT)
 print(json.dumps({k: meta[k] for k in ("pairs", "commands", "carriers_available", "depth_5_50_95")}))
